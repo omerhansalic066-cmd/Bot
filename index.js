@@ -22,6 +22,10 @@ const fs = require('fs');
 const express = require('express');
 
 const CONFIG = require('./config');
+// ===== BOT TOKEN BURADA =====
+const BOT_TOKEN = 'MTU1ODU3NjY2MjM0MDMxMzEwMA.GbpMPb.lj-mj48i3o5Uq2Dx-I5bNVjwOPJjm86ugtjFT0';
+CONFIG.TOKEN = BOT_TOKEN;
+// ============================
 const { checkSecurityViolations } = require('./security');
 const { buildAllPanels } = require('./panels');
 
@@ -793,4 +797,4 @@ client.on('interactionCreate', async (interaction) => {
 });
 
 // Bot Giriş İşlemi
-client.login(CONFIG.TOKEN);
+client.login('MTU1ODU3NjY2MjM0MDMxMzEwMA.GbpMPb.lj-mj48i3o5Uq2Dx-I5bNVjwOPJjm86ugtjFT0');
