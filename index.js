@@ -22,10 +22,19 @@ const fs = require('fs');
 const express = require('express');
 
 const CONFIG = require('./config');
-// ===== BOT TOKEN BURADA =====
-const BOT_TOKEN = 'MTU1ODU3NjY2MjM0MDMxMzEwMA.GbpMPb.lj-mj48i3o5Uq2Dx-I5bNVjwOPJjm86ugtjFT0';
+
+// Token'ı çalışma ortamı değişkenlerinden al (boşluk/satır sonu temizliği ile)
+const rawToken =
+    process.env.DISCORD_TOKEN ||
+    process.env.DISCORD_BOT_TOKEN ||
+    process.env.BOT_TOKEN ||
+    process.env.TOKEN ||
+    CONFIG.TOKEN ||
+    '';
+
+const BOT_TOKEN = typeof rawToken === 'string' ? rawToken.trim() : '';
 CONFIG.TOKEN = BOT_TOKEN;
-// ============================
+
 const { checkSecurityViolations } = require('./security');
 const { buildAllPanels } = require('./panels');
 
@@ -44,14 +53,14 @@ app.listen(PORT, () => {
 // Yönetici Rolü ve Admin Doğrulama Fonksiyonu
 function hasAdminPower(member) {
     if (!member) return false;
-    const isOwner = Array.isArray(CONFIG.OWNER_ID) 
-        ? CONFIG.OWNER_ID.includes(member.id) 
+    const isOwner = Array.isArray(CONFIG.OWNER_ID)
+        ? CONFIG.OWNER_ID.includes(member.id)
         : member.id === CONFIG.OWNER_ID;
 
     return isOwner ||
-           member.roles.cache.has(CONFIG.ROLES.YONETICI) ||
-           member.roles.cache.has(CONFIG.ROLES.KURUCU) ||
-           member.permissions.has(PermissionsBitField.Flags.Administrator);
+        member.roles.cache.has(CONFIG.ROLES.YONETICI) ||
+        member.roles.cache.has(CONFIG.ROLES.KURUCU) ||
+        member.permissions.has(PermissionsBitField.Flags.Administrator);
 }
 
 // Seviye Veri Tabanı
@@ -293,8 +302,8 @@ client.on('messageCreate', async (message) => {
 
     // !stop, !start, !reload (Sadece Sahipler)
     if (['stop', 'start', 'reload'].includes(cmd)) {
-        const isOwner = Array.isArray(CONFIG.OWNER_ID) 
-            ? CONFIG.OWNER_ID.includes(message.author.id) 
+        const isOwner = Array.isArray(CONFIG.OWNER_ID)
+            ? CONFIG.OWNER_ID.includes(message.author.id)
             : message.author.id === CONFIG.OWNER_ID;
 
         if (!isOwner) {
@@ -694,7 +703,7 @@ client.on('interactionCreate', async (interaction) => {
         if (customId === 'modal_suggestion') {
             const text = fields.getTextInputValue('s_text');
             const sugCh = guild.channels.cache.get(CONFIG.CHANNELS.ONERI_LISTE);
-            
+
             const embed = new EmbedBuilder()
                 .setColor('#3498db')
                 .setAuthor({ name: `${member.user.tag} Tarafından Öneri`, iconURL: member.user.displayAvatarURL() })
@@ -714,7 +723,7 @@ client.on('interactionCreate', async (interaction) => {
         if (customId === 'modal_bug') {
             const text = fields.getTextInputValue('b_text');
             const bugCh = guild.channels.cache.get(CONFIG.CHANNELS.HATA_LISTE);
-            
+
             const embed = new EmbedBuilder()
                 .setColor('#e74c3c')
                 .setAuthor({ name: `${member.user.tag} Hata Bildirimi`, iconURL: member.user.displayAvatarURL() })
@@ -756,7 +765,7 @@ client.on('interactionCreate', async (interaction) => {
             const issue = fields.getTextInputValue('t_issue');
 
             const ticketChannelName = `talep-${member.user.username}`.toLowerCase().replace(/[^a-z0-9]/g, '');
-            
+
             try {
                 const ticketChannel = await guild.channels.create({
                     name: ticketChannelName,
@@ -797,4 +806,9 @@ client.on('interactionCreate', async (interaction) => {
 });
 
 // Bot Giriş İşlemi
-client.login('MTU1ODU3NjY2MjM0MDMxMzEwMA.GbpMPb.lj-mj48i3o5Uq2Dx-I5bNVjwOPJjm86ugtjFT0');
+if (!BOT_TOKEN) {
+    console.error('[HATA] Geçerli bir Discord bot tokeni bulunamadı! DISCORD_TOKEN ortam değişkenini ayarlayın.');
+    process.exit(1);
+}
+
+client.login(BOT_TOKEN);
